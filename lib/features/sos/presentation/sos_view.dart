@@ -4,11 +4,13 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:mobile_zpi/features/contacts/data/phone_call.dart';
 import 'package:mobile_zpi/features/sos/controllers/sos_controller.dart';
 import 'package:mobile_zpi/features/sos/data/sos_alarm.dart';
 import 'package:mobile_zpi/features/sos/presentation/widgets/sos_details_card.dart';
 import 'package:mobile_zpi/features/sos/presentation/widgets/sos_status.dart';
 import 'package:mobile_zpi/keys.dart';
+import 'package:mobile_zpi/router/app_router.gr.dart';
 import 'package:mobile_zpi/theme/app_colors.dart';
 import 'package:mobile_zpi/theme/app_spacing.dart';
 import 'package:mobile_zpi/widgets/app_button.dart';
@@ -29,6 +31,19 @@ class SosView extends HookConsumerWidget {
     void start() =>
         unawaited(ref.read(sosControllerProvider.notifier).start(seniorId));
     void close() => context.router.pop();
+    void addCaretaker() =>
+        unawaited(context.router.replace(CaretakersRoute(seniorId: seniorId)));
+
+    Future<void> callEmergency() async {
+      try {
+        await callPhone('112');
+      } on PhoneCallException {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Nie udało się otworzyć telefonu.')),
+        );
+      }
+    }
 
     useEffect(() {
       if (started.value) return null;
@@ -70,6 +85,16 @@ class SosView extends HookConsumerWidget {
           _ => 'Opiekun został powiadomiony.',
         },
       ),
+      SosPhase.noCaretakers => SosStatus(
+        key: keys.sos.status(SosPhase.noCaretakers),
+        icon: Icons.person_add_alt_1,
+        color: colors.primary,
+        onColor: colors.onPrimary,
+        title: 'Nie masz jeszcze opiekuna',
+        body:
+            'Wezwanie nie zostało wysłane. Dodaj opiekuna, żeby mógł '
+            'otrzymywać wezwania SOS.',
+      ),
       SosPhase.failed => SosStatus(
         key: keys.sos.status(SosPhase.failed),
         icon: Icons.priority_high,
@@ -93,6 +118,20 @@ class SosView extends HookConsumerWidget {
           label: 'Zamknij',
           onPressed: close,
         ),
+      ],
+      SosPhase.noCaretakers => [
+        AppButton.primary(
+          key: keys.sos.callEmergencyButton,
+          label: 'Zadzwoń pod 112',
+          icon: Icons.phone,
+          onPressed: () => unawaited(callEmergency()),
+        ),
+        AppButton.secondary(
+          key: keys.sos.addCaretakerButton,
+          label: 'Dodaj opiekuna',
+          onPressed: addCaretaker,
+        ),
+        AppButton.text(label: 'Zamknij', onPressed: close),
       ],
       SosPhase.failed => [
         AppButton.primary(
@@ -144,7 +183,7 @@ class SosView extends HookConsumerWidget {
                   AppSpacing.lg,
                   0,
                   AppSpacing.lg,
-                  AppSpacing.lg,
+                  AppSpacing.xxl,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

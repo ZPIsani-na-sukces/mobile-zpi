@@ -2,7 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:mobile_zpi/config/app_env.dart';
 import 'package:mobile_zpi/features/devices/data/repository/device_repository.dart';
 import 'package:mobile_zpi/features/sos/data/sos_alarm.dart';
+import 'package:mobile_zpi/features/sos/data/sos_exceptions.dart';
 import 'package:mobile_zpi/features/sos/data/sos_location.dart';
+import 'package:mobile_zpi/network/dio_problem.dart';
 import 'package:mobile_zpi/network/dio_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -55,31 +57,40 @@ class ApiSosRepository implements SosRepository {
     DateTime triggeredAt,
     SosFix? position,
   ) async {
-    final response = await _dio.post<Map<String, dynamic>>(
-      '/seniors/$seniorId/sos-incidents',
-      data: {
-        'deviceId': deviceId,
-        'triggeredAt': triggeredAt.toUtc().toIso8601String(),
-        'position': position == null
-            ? null
-            : {
-                'coordinates': {
-                  'latitude': position.latitude,
-                  'longitude': position.longitude,
+    final Response<Map<String, dynamic>> response;
+    try {
+      response = await _dio.post<Map<String, dynamic>>(
+        '/seniors/$seniorId/sos-incidents',
+        data: {
+          'deviceId': deviceId,
+          'triggeredAt': triggeredAt.toUtc().toIso8601String(),
+          'position': position == null
+              ? null
+              : {
+                  'coordinates': {
+                    'latitude': position.latitude,
+                    'longitude': position.longitude,
+                  },
+                  'accuracyMeters': position.accuracyMeters,
+                  'speedMps': position.speedMps,
+                  // The API rejects a fix newer than the trigger. A fresh fix
+                  // or a GPS clock ahead of the phone would otherwise lose the
+                  // SOS.
+                  'capturedAt':
+                      (position.capturedAt.isAfter(triggeredAt)
+                              ? triggeredAt
+                              : position.capturedAt)
+                          .toUtc()
+                          .toIso8601String(),
                 },
-                'accuracyMeters': position.accuracyMeters,
-                'speedMps': position.speedMps,
-                // The API rejects a fix newer than the trigger. A fresh fix or
-                // a GPS clock ahead of the phone would otherwise lose the SOS.
-                'capturedAt':
-                    (position.capturedAt.isAfter(triggeredAt)
-                            ? triggeredAt
-                            : position.capturedAt)
-                        .toUtc()
-                        .toIso8601String(),
-              },
-      },
-    );
+        },
+      );
+    } on DioException catch (error) {
+      if (error.problemCode == 'noActiveCaretakers') {
+        throw const NoCaretakersException();
+      }
+      rethrow;
+    }
     return SosAlarm(
       isNew: response.statusCode == 201,
       occurredAt: DateTime.parse(response.data!['occurredAt'] as String),
