@@ -5,6 +5,7 @@ import 'package:mobile_zpi/features/med_history/controllers/med_record_controlle
 import 'package:mobile_zpi/features/med_history/data/models/medical_record.dart';
 import 'package:mobile_zpi/features/med_history/presentation/med_history_labels.dart';
 import 'package:mobile_zpi/features/profile/controllers/profile_controller.dart';
+import 'package:mobile_zpi/hooks/use_on_route_visible.dart';
 import 'package:mobile_zpi/router/app_router.gr.dart';
 import 'package:mobile_zpi/theme/app_colors.dart';
 import 'package:mobile_zpi/theme/app_radius.dart';
@@ -33,7 +34,7 @@ class MedHistoryView extends ConsumerWidget {
   }
 }
 
-class _RecordList extends ConsumerWidget {
+class _RecordList extends HookConsumerWidget {
   const _RecordList({required this.seniorId});
 
   final String seniorId;
@@ -41,6 +42,7 @@ class _RecordList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = medRecordsControllerProvider(seniorId);
+    useOnRouteVisible(() => ref.invalidate(provider));
     final records = ref.watch(provider);
 
     return switch (records) {

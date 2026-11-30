@@ -8,8 +8,10 @@ import 'package:mobile_zpi/features/home/presentation/widgets/home_greeting.dart
 import 'package:mobile_zpi/features/home/presentation/widgets/home_section.dart';
 import 'package:mobile_zpi/features/home/presentation/widgets/home_zone_tile.dart';
 import 'package:mobile_zpi/features/home/presentation/widgets/upcoming_task_tile.dart';
+import 'package:mobile_zpi/features/profile/controllers/home_address_controller.dart';
 import 'package:mobile_zpi/features/profile/controllers/profile_controller.dart';
 import 'package:mobile_zpi/features/sos/presentation/sos_button.dart';
+import 'package:mobile_zpi/hooks/use_on_route_visible.dart';
 import 'package:mobile_zpi/keys.dart';
 import 'package:mobile_zpi/router/app_router.gr.dart';
 import 'package:mobile_zpi/theme/app_spacing.dart';
@@ -38,7 +40,7 @@ class HomePage extends ConsumerWidget {
   }
 }
 
-class _HomeBody extends ConsumerWidget {
+class _HomeBody extends HookConsumerWidget {
   const _HomeBody({required this.firstName, required this.seniorId});
 
   final String firstName;
@@ -46,6 +48,11 @@ class _HomeBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useOnRouteVisible(() {
+      ref.invalidate(profileControllerProvider);
+      ref.invalidate(homeControllerProvider(seniorId));
+      ref.invalidate(homeAddressControllerProvider(seniorId));
+    });
     final home = ref.watch(homeControllerProvider(seniorId));
 
     void openMap() => context.router.push(GeozoneRoute(seniorId: seniorId));
@@ -113,16 +120,12 @@ class _HomeBody extends ConsumerWidget {
                         UpcomingTaskTile(
                           key: keys.home.taskTile(task.occurrenceId),
                           task: task,
-                          onTap: () async {
-                            await context.router.push(
-                              RoutineTaskRoute(
-                                seniorId: seniorId,
-                                taskId: task.taskId,
-                              ),
-                            );
-                            if (!context.mounted) return;
-                            ref.invalidate(homeControllerProvider(seniorId));
-                          },
+                          onTap: () => context.router.push(
+                            RoutineTaskRoute(
+                              seniorId: seniorId,
+                              taskId: task.taskId,
+                            ),
+                          ),
                         ),
                     ],
                   ),
