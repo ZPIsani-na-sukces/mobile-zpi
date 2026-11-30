@@ -13,7 +13,7 @@ import 'package:mobile_zpi/router/app_router.gr.dart';
 import 'package:mobile_zpi/theme/app_colors.dart';
 import 'package:mobile_zpi/theme/app_spacing.dart';
 import 'package:mobile_zpi/theme/app_typography.dart';
-import 'package:mobile_zpi/widgets/app_message.dart';
+import 'package:mobile_zpi/widgets/app_empty_card.dart';
 import 'package:mobile_zpi/widgets/app_no_connection_info.dart';
 
 @RoutePage()
@@ -75,8 +75,17 @@ class _TaskList extends HookConsumerWidget {
     );
 
     return switch (tasks) {
-      AsyncData(value: final items) when items.isEmpty => const AppMessage(
-        text: 'Brak zadań.',
+      AsyncData(value: final items) when items.isEmpty => ListView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        children: [
+          AppEmptyCard(
+            icon: Icons.event_note_outlined,
+            title: 'Brak zadań',
+            description: canDecide
+                ? 'Zadania od opiekuna pojawią się tutaj.'
+                : 'Dodaj pierwsze zadanie przyciskiem „Nowe zadanie”.',
+          ),
+        ],
       ),
       AsyncData(value: final items) => _list(context, items, confirmation),
       AsyncError() => AppNoConnectionInfo(

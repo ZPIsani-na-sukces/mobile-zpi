@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mobile_zpi/features/routine/controllers/task_confirmation_controller.dart';
+import 'package:mobile_zpi/features/routine/data/models/task_occurrence.dart';
 import 'package:mobile_zpi/features/routine/data/task_confirmation_state.dart';
 import 'package:mobile_zpi/features/routine/presentation/widgets/routine_occurrence_tile.dart';
 import 'package:mobile_zpi/theme/app_colors.dart';
 import 'package:mobile_zpi/theme/app_spacing.dart';
 import 'package:mobile_zpi/theme/app_typography.dart';
 import 'package:mobile_zpi/widgets/app_card.dart';
+import 'package:mobile_zpi/widgets/app_empty_card.dart';
 
 class RoutineTodayCard extends ConsumerWidget {
   const RoutineTodayCard({
@@ -26,6 +28,15 @@ class RoutineTodayCard extends ConsumerWidget {
       taskConfirmationControllerProvider(seniorId),
     );
 
+    if (confirmation case AsyncData(:final value)
+        when _itemsFor(value).isEmpty) {
+      return const AppEmptyCard(
+        icon: Icons.event_available_outlined,
+        title: 'Dziś nie ma tego zadania',
+        description: 'Dni i godziny tego zadania znajdziesz poniżej.',
+      );
+    }
+
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: switch (confirmation) {
@@ -42,14 +53,13 @@ class RoutineTodayCard extends ConsumerWidget {
     );
   }
 
+  List<TaskOccurrence> _itemsFor(TaskConfirmationState state) => [
+    for (final item in state.items)
+      if (item.taskId == taskId) item,
+  ];
+
   Widget _content(BuildContext context, TaskConfirmationState state) {
-    final items = [
-      for (final item in state.items)
-        if (item.taskId == taskId) item,
-    ];
-    if (items.isEmpty) {
-      return _message('Dziś nie ma tego zadania.', context.colors.onBackground);
-    }
+    final items = _itemsFor(state);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

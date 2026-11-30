@@ -11,6 +11,7 @@ import 'package:mobile_zpi/utils/date_format.dart';
 import 'package:mobile_zpi/widgets/app_badge.dart';
 import 'package:mobile_zpi/widgets/app_detail_row.dart';
 import 'package:mobile_zpi/widgets/app_details_card.dart';
+import 'package:mobile_zpi/widgets/app_empty_card.dart';
 import 'package:mobile_zpi/widgets/app_no_connection_info.dart';
 import 'package:mobile_zpi/widgets/back_scaffold.dart';
 
@@ -81,11 +82,10 @@ class MedFileView extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             if (value.files.isEmpty)
-              Text(
-                'Brak plików.',
-                style: AppTypography.bodyLarge.copyWith(
-                  color: context.colors.onBackground,
-                ),
+              const AppEmptyCard(
+                icon: Icons.attach_file,
+                title: 'Brak plików',
+                description: 'Do tego dokumentu nie dodano jeszcze plików.',
               ),
             for (final file in value.files)
               Padding(
