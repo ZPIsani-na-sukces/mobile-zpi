@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mobile_zpi/features/geozones/controllers/displayed_location_controller.dart';
+import 'package:mobile_zpi/features/geozones/controllers/map_fit_controller.dart';
 import 'package:mobile_zpi/features/geozones/presentation/widgets/map_circle_button.dart';
 
 class MapCenterLocationButton extends ConsumerWidget {
@@ -16,6 +17,7 @@ class MapCenterLocationButton extends ConsumerWidget {
       onPressed: () {
         final position = ref.read(displayedLocationProvider);
         if (position == null) return;
+        ref.read(mapFitControllerProvider.notifier).clear();
         controller.move(position.latLng, controller.camera.zoom);
       },
       icon: const Icon(Icons.my_location),

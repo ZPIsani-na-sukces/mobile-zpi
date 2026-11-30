@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:mobile_zpi/features/geozones/controllers/map_fit_controller.dart';
 import 'package:mobile_zpi/features/geozones/controllers/walking_route_controller.dart';
-import 'package:mobile_zpi/features/geozones/presentation/widgets/geozone_map.dart';
 import 'package:mobile_zpi/features/profile/controllers/home_address_controller.dart';
 import 'package:mobile_zpi/features/profile/data/models/home_address.dart';
 import 'package:mobile_zpi/widgets/app_button.dart';
@@ -52,27 +51,17 @@ class MapBackHomeButton extends ConsumerWidget {
       return;
     }
 
-    final mapController = MapController.of(context);
     final notifier = ref.read(walkingRouteControllerProvider.notifier);
     await notifier.fetch(
       LatLng(home.coordinates.latitude, home.coordinates.longitude),
     );
     if (!context.mounted) return;
 
-    final route = ref.read(walkingRouteControllerProvider);
-    if (route.hasError) {
+    if (ref.read(walkingRouteControllerProvider).hasError) {
       _showMessage(context, 'Nie udało się wyznaczyć trasy do domu.');
       return;
     }
-
-    final points = route.value?.points ?? const [];
-    if (points.length < 2) return;
-    mapController.fitCamera(
-      CameraFit.coordinates(
-        coordinates: points,
-        padding: GeozoneMap.routeFitPadding,
-      ),
-    );
+    ref.read(mapFitControllerProvider.notifier).fitRoute();
   }
 
   void _showMessage(BuildContext context, String text) {
