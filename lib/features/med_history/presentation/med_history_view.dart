@@ -13,7 +13,7 @@ import 'package:mobile_zpi/theme/app_shadows.dart';
 import 'package:mobile_zpi/theme/app_spacing.dart';
 import 'package:mobile_zpi/theme/app_typography.dart';
 import 'package:mobile_zpi/utils/date_format.dart';
-import 'package:mobile_zpi/widgets/app_message.dart';
+import 'package:mobile_zpi/widgets/app_empty_card.dart';
 import 'package:mobile_zpi/widgets/app_no_connection_info.dart';
 
 @RoutePage()
@@ -46,17 +46,28 @@ class _RecordList extends HookConsumerWidget {
     final records = ref.watch(provider);
 
     return switch (records) {
-      AsyncData(value: final items) when items.isEmpty => const AppMessage(
-        text: 'Brak dokumentów medycznych.',
-      ),
       AsyncData(value: final items) => RefreshIndicator(
         onRefresh: () => ref.refresh(provider.future),
-        child: ListView.separated(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          itemCount: items.length,
-          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-          itemBuilder: (context, index) => _RecordCard(record: items[index]),
-        ),
+        child: items.isEmpty
+            ? ListView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                children: const [
+                  AppEmptyCard(
+                    icon: Icons.description_outlined,
+                    title: 'Brak dokumentów',
+                    description:
+                        'Dokumenty medyczne od opiekuna pojawią się tutaj.',
+                  ),
+                ],
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                itemCount: items.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.md),
+                itemBuilder: (context, index) =>
+                    _RecordCard(record: items[index]),
+              ),
       ),
       AsyncError() => AppNoConnectionInfo(
         onRetry: () => ref.invalidate(provider),
