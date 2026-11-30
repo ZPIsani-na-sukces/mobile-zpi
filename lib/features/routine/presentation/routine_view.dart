@@ -2,11 +2,13 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mobile_zpi/features/profile/controllers/profile_controller.dart';
+import 'package:mobile_zpi/features/routine/controllers/routine_reminders_controller.dart';
 import 'package:mobile_zpi/features/routine/controllers/routine_tasks_controller.dart';
 import 'package:mobile_zpi/features/routine/controllers/task_confirmation_controller.dart';
 import 'package:mobile_zpi/features/routine/data/models/routine_task.dart';
 import 'package:mobile_zpi/features/routine/data/task_confirmation_state.dart';
 import 'package:mobile_zpi/features/routine/presentation/widgets/routine_task_card.dart';
+import 'package:mobile_zpi/hooks/use_on_route_visible.dart';
 import 'package:mobile_zpi/router/app_router.gr.dart';
 import 'package:mobile_zpi/theme/app_colors.dart';
 import 'package:mobile_zpi/theme/app_spacing.dart';
@@ -55,7 +57,7 @@ class RoutineView extends ConsumerWidget {
   }
 }
 
-class _TaskList extends ConsumerWidget {
+class _TaskList extends HookConsumerWidget {
   const _TaskList({required this.seniorId, required this.canDecide});
 
   final String seniorId;
@@ -63,6 +65,10 @@ class _TaskList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useOnRouteVisible(() {
+      ref.invalidate(routineTasksControllerProvider(seniorId));
+      ref.invalidate(routineRemindersControllerProvider);
+    });
     final tasks = ref.watch(routineTasksControllerProvider(seniorId));
     final confirmation = ref.watch(
       taskConfirmationControllerProvider(seniorId),

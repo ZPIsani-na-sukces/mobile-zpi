@@ -11,6 +11,7 @@ import 'package:mobile_zpi/features/profile/presentation/widgets/high_contrast_s
 import 'package:mobile_zpi/features/profile/presentation/widgets/logout_button.dart';
 import 'package:mobile_zpi/features/profile/presentation/widgets/profile_info_card.dart';
 import 'package:mobile_zpi/features/profile/presentation/widgets/profile_info_row.dart';
+import 'package:mobile_zpi/hooks/use_on_route_visible.dart';
 import 'package:mobile_zpi/keys.dart';
 import 'package:mobile_zpi/router/app_router.gr.dart';
 import 'package:mobile_zpi/theme/app_colors.dart';
@@ -39,15 +40,20 @@ class ProfileView extends ConsumerWidget {
   }
 }
 
-class _ProfileBody extends ConsumerWidget {
+class _ProfileBody extends HookConsumerWidget {
   const _ProfileBody({required this.account});
 
   final Account account;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final address = ref.watch(homeAddressControllerProvider(account.userId));
     final caretakers = caretakersControllerProvider(account.userId);
+    useOnRouteVisible(() {
+      ref.invalidate(profileControllerProvider);
+      ref.invalidate(homeAddressControllerProvider(account.userId));
+      ref.invalidate(caretakers);
+    });
+    final address = ref.watch(homeAddressControllerProvider(account.userId));
     ref.watch(caretakers);
 
     Future<void> openCaretakers() async {
