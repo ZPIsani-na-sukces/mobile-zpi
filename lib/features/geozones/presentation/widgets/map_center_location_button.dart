@@ -6,7 +6,12 @@ import 'package:mobile_zpi/features/geozones/controllers/map_fit_controller.dart
 import 'package:mobile_zpi/features/geozones/presentation/widgets/map_circle_button.dart';
 
 class MapCenterLocationButton extends ConsumerWidget {
-  const MapCenterLocationButton({super.key});
+  const MapCenterLocationButton({
+    super.key,
+    this.obscuredInsets = EdgeInsets.zero,
+  });
+
+  final EdgeInsets obscuredInsets;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -18,7 +23,14 @@ class MapCenterLocationButton extends ConsumerWidget {
         final position = ref.read(displayedLocationProvider);
         if (position == null) return;
         ref.read(mapFitControllerProvider.notifier).clear();
-        controller.move(position.latLng, controller.camera.zoom);
+        controller.move(
+          position.latLng,
+          controller.camera.zoom,
+          offset: Offset(
+            (obscuredInsets.left - obscuredInsets.right) / 2,
+            (obscuredInsets.top - obscuredInsets.bottom) / 2,
+          ),
+        );
       },
       icon: const Icon(Icons.my_location),
     );

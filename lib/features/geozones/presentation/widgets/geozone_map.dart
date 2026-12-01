@@ -43,7 +43,6 @@ class GeozoneMap extends HookConsumerWidget {
 
   static const double initialZoom = 16;
   static const double navigationZoom = 17.5;
-  static const double _fitMargin = AppSpacing.xl;
   static const double _topControlsHeight =
       AppSpacing.md + kMinInteractiveDimension;
 
@@ -63,13 +62,11 @@ class GeozoneMap extends HookConsumerWidget {
     }, [zone?.zoneId]);
 
     final obscuredBottom = bottomOverlayHeight.value;
-    final fitPadding = obscuredBottom == null
+    final obscuredInsets = obscuredBottom == null
         ? null
-        : EdgeInsets.fromLTRB(
-            _fitMargin,
-            MediaQuery.paddingOf(context).top + _topControlsHeight + _fitMargin,
-            _fitMargin,
-            obscuredBottom + _fitMargin,
+        : EdgeInsets.only(
+            top: MediaQuery.paddingOf(context).top + _topControlsHeight,
+            bottom: obscuredBottom,
           );
 
     return FlutterMap(
@@ -95,14 +92,16 @@ class GeozoneMap extends HookConsumerWidget {
         const WalkingRouteLayer(),
         HomeMarkerLayer(seniorId: seniorId),
         const CurrentLocationMarkerLayer(),
-        MapFitLayer(padding: fitPadding),
+        MapFitLayer(obscuredInsets: obscuredInsets),
         const RouteArrivalListener(),
         const MapAttribution(),
         MapBottomOverlay(
           leadingAction: bottomLeftAction,
           trailingAction: isNavigating
               ? const MapShowWholeRouteButton()
-              : const MapCenterLocationButton(),
+              : MapCenterLocationButton(
+                  obscuredInsets: obscuredInsets ?? EdgeInsets.zero,
+                ),
           panel: bottomPanel,
           onHeightChanged: (height) => bottomOverlayHeight.value = height,
         ),

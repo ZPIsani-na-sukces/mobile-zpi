@@ -11,7 +11,7 @@ sealed class MapFitTarget {
 }
 
 final class RouteFitTarget extends MapFitTarget {
-  const RouteFitTarget();
+  RouteFitTarget();
 }
 
 final class AreaFitTarget extends MapFitTarget {
@@ -48,7 +48,7 @@ class MapFitController extends _$MapFitController {
     final points = ref.read(walkingRouteControllerProvider).value?.points;
     if (points == null || points.length < 2) return;
     ref.read(mapFollowControllerProvider.notifier).pause();
-    state = const RouteFitTarget();
+    state = RouteFitTarget();
   }
 
   void clear() => state = null;
