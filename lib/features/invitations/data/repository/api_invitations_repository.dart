@@ -53,11 +53,6 @@ class ApiInvitationsRepository implements InvitationsRepository {
         .toList();
   }
 
-  @override
-  Future<void> removeCaretaker(String relationshipId) async {
-    await _dio.delete<void>('/care-relationships/$relationshipId');
-  }
-
   Exception _codeException(DioException e) {
     final error = switch (e.response) {
       Response(statusCode: 400 || 404) => InvitationCodeError.invalid,

@@ -84,11 +84,4 @@ class MockInvitationsRepository implements InvitationsRepository {
   @override
   Future<List<CareRelationship>> caretakers(String seniorId) async =>
       List.of(_caretakers);
-
-  @override
-  Future<void> removeCaretaker(String relationshipId) async {
-    _caretakers.removeWhere(
-      (relationship) => relationship.relationshipId == relationshipId,
-    );
-  }
 }

@@ -13,7 +13,6 @@ abstract interface class InvitationsRepository {
   Future<InvitationPreview> preview(String code);
   Future<void> accept(String code);
   Future<List<CareRelationship>> caretakers(String seniorId);
-  Future<void> removeCaretaker(String relationshipId);
 }
 
 @Riverpod(keepAlive: true)

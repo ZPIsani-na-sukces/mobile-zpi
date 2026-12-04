@@ -36,7 +36,6 @@ class CaretakerList extends ConsumerWidget {
           for (final relationship in items)
             CaretakerCard(
               key: keys.caretakers.card(relationship.relationshipId),
-              seniorId: seniorId,
               relationship: relationship,
             ),
         ],
