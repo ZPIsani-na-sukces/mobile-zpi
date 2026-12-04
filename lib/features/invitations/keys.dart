@@ -8,9 +8,6 @@ class CaretakersKeys {
   final addButton = const _CaretakersKey('addButton');
   ValueKey<String> card(String relationshipId) =>
       _CaretakersKey('card_$relationshipId');
-  ValueKey<String> removeButton(String relationshipId) =>
-      _CaretakersKey('removeButton_$relationshipId');
-  final removeConfirmButton = const _CaretakersKey('removeConfirmButton');
 }
 
 class _AddCaretakerKey extends ValueKey<String> {

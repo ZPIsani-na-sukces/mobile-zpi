@@ -9,13 +9,6 @@ class CaretakersController extends _$CaretakersController {
   @override
   Future<List<CareRelationship>> build(String seniorId) =>
       ref.watch(invitationsRepositoryProvider).caretakers(seniorId);
-
-  Future<void> remove(String relationshipId) async {
-    await ref
-        .read(invitationsRepositoryProvider)
-        .removeCaretaker(relationshipId);
-    ref.invalidateSelf();
-  }
 }
 
 @riverpod
